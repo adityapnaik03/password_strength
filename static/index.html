@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Checker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="window-dots" aria-hidden="true">
+          <span class="w-dot red"></span>
+          <span class="w-dot yellow"></span>
+          <span class="w-dot green"></span>
+        </div>
+        <button type="button" id="mobileMenuClose" class="mobile-close-btn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" data-page="dashboardPage">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-page="vaultPage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 1 1 4 0v2"/></svg>
+          <span>Saved Vault</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- PAGE 1: Dashboard -->
+      <div id="dashboardPage" class="page-view">
+        <header class="topbar" id="topInputSection">
+          <button type="button" class="mobile-menu-btn" data-open-menu aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <div class="top-input-shell">
+            <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input
+              id="passwordInput"
+              type="password"
+              class="password-input"
+              placeholder="Enter password to evaluate (1–32 chars, no spaces)..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="counter-chip" id="charCounter">0/32</span>
+            <div class="input-icons">
+              <button type="button" id="toggleVisibilityBtn" class="icon-btn" title="Show password" aria-label="Show password">
+                <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="eyeClosedIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+              <button type="button" id="copyInputBtn" class="icon-btn" title="Copy password" aria-label="Copy password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+              <button type="button" id="clearInputBtn" class="icon-btn" title="Clear input" aria-label="Clear input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="top-controls">
+            <label class="hibp-toggle" title="Auto-check Have I Been Pwned data breaches">
+              <input type="checkbox" id="autoBreachToggle" checked />
+              <span>Auto HIBP</span>
+            </label>
+            <button type="button" id="checkBreachNowBtn" class="btn btn-dark">Check Breaches</button>
+            <button type="button" id="saveCurrentTopBtn" class="btn btn-dark">Save to Vault</button>
+            <button type="button" id="headerGenerateBtn" class="btn btn-mint">Generate 10/10</button>
+          </div>
+        </header>
+
+        <ul id="validationErrors" class="validation-errors hidden" role="alert"></ul>
+
+        <!-- Row 1: Password Summary + Vertical Capsule Level Chart -->
+        <div class="grid-row-1" id="scoreCard" data-rating="IDLE">
+          <section class="card summary-card" id="summarySection">
+            <div class="card-head">
+              <div>
+                <h2>Password Summary</h2>
+                <p class="card-sub">Live Strength &amp; Complexity Metrics</p>
+              </div>
+              <span class="rating-pill" id="ratingBadge">READY</span>
+            </div>
+
+            <div class="mini-tiles">
+              <div class="mini-tile">
+                <div class="tile-icon tile-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                </div>
+                <div class="tile-value" id="scoreValue">0/10</div>
+                <div class="tile-label">Final Score</div>
+                <div class="tile-note note-amber" id="pointsSummary">Base: 0/10</div>
+              </div>
+
+              <div class="mini-tile">
+                <div class="tile-icon tile-mint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="tile-value" id="entropyValue">0 bits</div>
+                <div class="tile-label">Entropy</div>
+                <div class="tile-note note-mint" id="entropyNote">Target: 60+ bits</div>
+              </div>
+
+              <div class="mini-tile">
+                <div class="tile-icon tile-lavender">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="tile-value tile-value-sm" id="crackTimeValue">&mdash;</div>
+                <div class="tile-label">Crack Time</div>
+                <div class="tile-note note-lavender">@ 10B guesses/sec</div>
+              </div>
+
+              <div class="mini-tile">
+                <div class="tile-icon tile-sky">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                </div>
+                <div class="tile-value" id="lengthValue">0 / 32</div>
+                <div class="tile-label">Length</div>
+                <div class="tile-note note-sky" id="uniqueValue">0 unique chars</div>
+              </div>
+
+              <div class="mini-tile">
+                <div class="tile-icon tile-mint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                </div>
+                <div class="tile-value" id="summaryPctValue">0%</div>
+                <div class="tile-label">Strength %</div>
+                <div class="tile-note note-mint" id="summaryPctNote">Out of 100%</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card level-card" aria-label="Rule Points Level">
+            <div class="card-head">
+              <div>
+                <h2>Rule Level</h2>
+                <p class="card-sub">Points per criterion</p>
+              </div>
+              <span class="penalty-pill" id="penaltyValue">Penalty: 0</span>
+            </div>
+
+            <div class="capsule-chart" id="capsuleChart"></div>
+
+            <div class="level-legend">
+              <span><i class="dot-mint"></i> Earned</span>
+              <span class="legend-sep"></span>
+              <span><i class="dot-track"></i> Maximum</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Row 2: Rule Breakdown Table + Breach & Pattern Diagnostics -->
+        <div class="grid-row-2">
+          <section class="card" id="rulesSection">
+            <div class="card-head">
+              <h2>Criteria Breakdown</h2>
+            </div>
+
+            <div class="rules-table">
+              <div class="table-head">
+                <span>#</span>
+                <span>Rule</span>
+                <span>Progress</span>
+                <span class="right">Points</span>
+              </div>
+              <div id="rulesTableBody" class="table-body"></div>
+            </div>
+          </section>
+
+          <section class="card" id="breachSection">
+            <div class="card-head">
+              <h2>Breach &amp; Pattern Check</h2>
+              <span class="status-chip" id="breachChip">Idle</span>
+            </div>
+
+            <div class="breach-banner" id="breachBanner" data-state="idle">
+              <div class="breach-icon" id="breachIcon">i</div>
+              <div class="breach-copy">
+                <strong id="breachTitle">Data breach check pending</strong>
+                <p id="breachSubtitle">Enter a password to check Have I Been Pwned.</p>
+              </div>
+            </div>
+
+            <ul class="findings-list" id="problemsList">
+              <li class="finding-neutral">No password entered yet.</li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Row 3: Semi-Circle Strength Gauge + Recommendations & 10/10 Generator -->
+        <div class="grid-row-3">
+          <section class="card gauge-card" id="gaugeSection">
+            <div class="card-head">
+              <div>
+                <h2>Overall Strength</h2>
+                <p class="card-sub" id="verdictText">Type a password above to evaluate.</p>
+              </div>
+            </div>
+
+            <div class="gauge-big-score" id="gaugeBigScore">0 / 10</div>
+            <p class="gauge-caption" id="gaugeCaption">Enter 1–32 characters without spaces.</p>
+
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 125" class="gauge-svg" aria-label="Strength Gauge">
+                <path
+                  d="M 22 110 A 88 88 0 0 1 198 110"
+                  fill="none"
+                  stroke="#2b2d3c"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="gaugeArc"
+                  d="M 22 110 A 88 88 0 0 1 198 110"
+                  fill="none"
+                  stroke="#a9dfd8"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                  stroke-dasharray="276.46"
+                  stroke-dashoffset="276.46"
+                />
+              </svg>
+              <div class="gauge-pct" id="gaugePct">0%</div>
+            </div>
+          </section>
+
+          <section class="card" id="generatorSection">
+            <div class="card-head">
+              <div>
+                <h2>Tips &amp; 10/10 Password Generator</h2>
+                <p class="card-sub">Personalized improvements &amp; secure random generator</p>
+              </div>
+              <button type="button" id="generateBtn" class="btn btn-mint btn-sm">Generate</button>
+            </div>
+
+            <div class="generator-bar">
+              <div class="slider-col">
+                <div class="slider-meta">
+                  <span>Length</span>
+                  <strong id="genLengthLabel">16 chars</strong>
+                </div>
+                <input type="range" id="genLengthSlider" min="12" max="32" value="16" />
+              </div>
+              <code id="generatedOutput" class="generated-code">Click "Generate" to create a 10/10 password</code>
+              <div class="gen-btns">
+                <button type="button" id="copyGeneratedBtn" class="btn btn-dark btn-sm" disabled>Copy</button>
+                <button type="button" id="useGeneratedBtn" class="btn btn-dark btn-sm" disabled>Test</button>
+              </div>
+            </div>
+
+            <div id="tipsContainer" class="tips-container">
+              <p class="empty-hint">Enter a password to see personalized recommendations.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- PAGE 2: Dedicated Saved Vault Page -->
+      <div id="vaultPage" class="page-view hidden" aria-label="Saved Password Vault">
+        <header class="vault-page-header">
+          <div class="vault-header-left">
+            <button type="button" class="mobile-menu-btn" data-open-menu aria-label="Open navigation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div>
+              <div class="vault-title-row">
+                <h1>Protected Password Vault</h1>
+                <span class="status-chip" id="vaultStatusBadge">Not Set Up</span>
+              </div>
+              <p class="card-sub">
+                Encrypted storage for passwords you evaluate. Locked behind your vault password.
+              </p>
+            </div>
+          </div>
+          <div class="vault-header-right">
+            <button type="button" id="backToDashboardBtn" class="btn btn-dark">Back to Dashboard</button>
+          </div>
+        </header>
+
+        <!-- View 1: Create Vault Password -->
+        <section id="vaultSetupView" class="card vault-auth-card hidden">
+          <div class="vault-auth-inner">
+            <div class="vault-auth-emblem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <rect x="9" y="11" width="6" height="5" rx="1"/>
+                <path d="M10 11V9a2 2 0 1 1 4 0v2"/>
+              </svg>
+            </div>
+            <h2>Create Your Vault Password</h2>
+            <p class="vault-auth-desc">
+              Set a password to protect this section. Every password you check while unlocked will be encrypted and stored safely here.
+            </p>
+            <form id="vaultSetupForm" class="vault-auth-form">
+              <div class="vault-field-group">
+                <label for="vaultSetupPw">Vault Password</label>
+                <div class="vault-input-wrap">
+                  <input
+                    id="vaultSetupPw"
+                    type="password"
+                    class="vault-input"
+                    placeholder="Enter at least 4 characters..."
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button type="button" class="icon-btn vault-eye-btn" data-toggle-pw="vaultSetupPw" title="Show/Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="vault-field-group">
+                <label for="vaultSetupConfirm">Confirm Vault Password</label>
+                <div class="vault-input-wrap">
+                  <input
+                    id="vaultSetupConfirm"
+                    type="password"
+                    class="vault-input"
+                    placeholder="Re-enter vault password..."
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button type="button" class="icon-btn vault-eye-btn" data-toggle-pw="vaultSetupConfirm" title="Show/Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <p id="vaultSetupError" class="vault-error hidden"></p>
+              <button type="submit" class="btn btn-mint vault-submit-btn">Create &amp; Unlock Vault</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- View 2: Unlock Vault -->
+        <section id="vaultLockedView" class="card vault-auth-card hidden">
+          <div class="vault-auth-inner">
+            <span class="vault-mini-pill">ENCRYPTED SECTION</span>
+            <div class="vault-auth-emblem locked">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h2>Vault is Locked</h2>
+            <p class="vault-auth-desc">
+              Enter your vault password to unlock and view your saved checked passwords.
+            </p>
+            <form id="vaultUnlockForm" class="vault-auth-form">
+              <div class="vault-field-group">
+                <label for="vaultUnlockPw">Vault Password</label>
+                <div class="vault-input-wrap">
+                  <input
+                    id="vaultUnlockPw"
+                    type="password"
+                    class="vault-input"
+                    placeholder="Enter your vault password..."
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button type="button" class="icon-btn vault-eye-btn" data-toggle-pw="vaultUnlockPw" title="Show/Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <p id="vaultUnlockError" class="vault-error hidden"></p>
+              <button type="submit" class="btn btn-mint vault-submit-btn">Unlock Vault</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Vault Security Feature Strip -->
+        <div class="vault-features-strip">
+          <div class="mini-tile">
+            <div class="tile-icon tile-mint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="tile-label">Encrypted Storage</div>
+            <div class="tile-note note-mint">Locked with your vault password</div>
+          </div>
+          <div class="mini-tile">
+            <div class="tile-icon tile-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="tile-label">Auto-Save on Check</div>
+            <div class="tile-note note-sky">Stores checked passwords automatically</div>
+          </div>
+          <div class="mini-tile">
+            <div class="tile-icon tile-lavender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="tile-label">Instant Re-Check</div>
+            <div class="tile-note note-lavender">Copy or re-test entries anytime</div>
+          </div>
+        </div>
+
+        <!-- View 3: Unlocked Vault Dashboard -->
+        <div id="vaultUnlockedView" class="vault-unlocked-stack hidden">
+          <!-- Vault KPI Strip -->
+          <div class="vault-stats-grid">
+            <div class="mini-tile">
+              <div class="tile-icon tile-mint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div class="tile-value" id="vaultStatTotal">0</div>
+              <div class="tile-label">Saved Passwords</div>
+              <div class="tile-note note-mint">Encrypted in vault</div>
+            </div>
+            <div class="mini-tile">
+              <div class="tile-icon tile-sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="tile-value" id="vaultStatStrong">0</div>
+              <div class="tile-label">Strong Passwords</div>
+              <div class="tile-note note-sky">Score 8–10</div>
+            </div>
+            <div class="mini-tile">
+              <div class="tile-icon tile-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="tile-value" id="vaultStatRisk">0</div>
+              <div class="tile-label">Weak / Breached</div>
+              <div class="tile-note note-amber">Needs attention</div>
+            </div>
+            <div class="mini-tile">
+              <div class="tile-icon tile-lavender">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              </div>
+              <div class="tile-value tile-value-sm" id="vaultStatAuto">Active</div>
+              <div class="tile-label">Auto-Save</div>
+              <div class="tile-note note-lavender">Stores checked passwords</div>
+            </div>
+          </div>
+
+          <!-- Vault Toolbar + Entries Table -->
+          <section class="card">
+            <div class="vault-toolbar">
+              <div class="vault-search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="vaultSearchInput" placeholder="Filter by rating (strong, weak) or password..." autocomplete="off" />
+              </div>
+
+              <div class="vault-head-actions">
+                <label class="hibp-toggle vault-autosave" title="Automatically store valid checked passwords while unlocked">
+                  <input type="checkbox" id="autoSaveVaultToggle" checked />
+                  <span>Auto-save checked</span>
+                </label>
+                <button type="button" id="vaultChangePwToggleBtn" class="btn btn-dark btn-sm">Change Password</button>
+                <button type="button" id="vaultClearBtn" class="btn btn-dark btn-sm">Clear Entries</button>
+                <button type="button" id="vaultLockBtn" class="btn btn-mint btn-sm">Lock Vault</button>
+              </div>
+            </div>
+
+            <form id="vaultChangePwForm" class="vault-change-box hidden">
+              <span class="vault-change-title">Update Vault Password</span>
+              <div class="vault-inputs-row">
+                <input
+                  id="vaultNewPw"
+                  type="password"
+                  class="vault-input"
+                  placeholder="New vault password (min 4 chars)..."
+                  autocomplete="new-password"
+                  required
+                />
+                <input
+                  id="vaultNewPwConfirm"
+                  type="password"
+                  class="vault-input"
+                  placeholder="Confirm new password..."
+                  autocomplete="new-password"
+                  required
+                />
+                <button type="submit" class="btn btn-mint btn-sm">Save Password</button>
+                <button type="button" id="vaultChangeCancelBtn" class="btn btn-dark btn-sm">Cancel</button>
+              </div>
+              <p id="vaultChangeError" class="vault-error hidden"></p>
+            </form>
+
+            <div class="vault-table-wrap">
+              <table class="vault-table">
+                <thead>
+                  <tr>
+                    <th>Password</th>
+                    <th>Score</th>
+                    <th>Strength %</th>
+                    <th>Rating</th>
+                    <th>Breaches</th>
+                    <th>Checked</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vaultTableBody"></tbody>
+              </table>
+              <p id="vaultEmptyHint" class="vault-empty hidden">
+                No passwords stored yet. Evaluate any valid password on the Dashboard and it will be saved here automatically.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

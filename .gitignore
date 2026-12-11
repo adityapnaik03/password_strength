@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+vault_data.json
+vault_data.tmp
+.DS_Store
